@@ -69,7 +69,10 @@ def reconcile_with_feed(episodes: List[Episode], feed: str) -> List[Episode]:
 
     episode_changed = False
     for episode in episodes:
-        if episode.guid in dates and dates[episode.guid] != episode.std_date():
+        if episode.guid not in dates:
+            logging.debug(f"New episode \"{episode.title}\".")
+        elif dates[episode.guid] != episode.std_date():
+            logging.debug(f"Changing date for \"{episode.title}\" from {episode.std_date()} to {dates[episode.guid]}.")
             episode.date = dates[episode.guid]
             episode_changed = True
     if episode_changed:
