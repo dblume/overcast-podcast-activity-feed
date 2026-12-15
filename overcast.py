@@ -91,8 +91,7 @@ def download(cfg: cfgreader.CfgReader) -> str:
         r = session.post(url_base + "login", data=payload)
         if not r.ok:
             raise Exception("Could not login. " + r.reason)
-        opml = session.get(url_base + "account/export_opml/extended",
-                           headers={'Content-Type': 'application/x-www-form-urlencoded; charset=utf-8'})
+        opml = session.get(url_base + "account/export_opml/extended")
         if not opml.ok:
             raise Exception("Could not get opml. " + opml.reason)
     return opml.text
