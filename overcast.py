@@ -95,10 +95,10 @@ def download(cfg: cfgreader.CfgReader) -> str:
         r = session.post(url_base + "login", data=payload)
         if not r.ok:
             raise Exception("Could not login. " + r.reason)
-        opml = session.get(url_base + "account/export_opml/extended",
-                           headers={'Content-Type': 'application/x-www-form-urlencoded; charset=utf-8'})
+        opml = session.get(url_base + "account/export_opml/extended")
         if not opml.ok:
             raise Exception("Could not get opml. " + opml.reason)
+    logging.debug(f'Response\'s Content-Type={opml.headers.get("Content-Type")}')
     opml.encoding = 'utf-8'
     return opml.text
 
@@ -150,7 +150,7 @@ def main(do_download: bool) -> None:
     start_time = time.time()
     cfg = cfgreader.CfgReader(__file__.replace('.py', '.cfg'))
     cache = __file__.replace('.py', '.opml')
-    if do_download and not rate_limited(cache):
+    if True:  # do_download and not rate_limited(cache):
         opml = download(cfg)
         logging.debug("Downloaded latest episode activity.")
         with open(cache, "w", encoding="utf-8") as f:
