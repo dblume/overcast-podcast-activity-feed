@@ -68,13 +68,17 @@ def reconcile_with_feed(episodes: List[Episode], feed: str) -> List[Episode]:
         dates[guid] = time.strftime("%Y-%m-%dT%H:%M:%S" + pubDate[-5:], date)
 
     episode_changed = False
+    episode_added = False
     for episode in episodes:
         if episode.guid not in dates:
             logging.debug(f"New episode \"{episode.title}\".")
+            episode_added = True
         elif dates[episode.guid] != episode.std_date():
             logging.debug(f"Changing date for \"{episode.title}\" from {episode.std_date()} to {dates[episode.guid]}.")
             episode.date = dates[episode.guid]
             episode_changed = True
+    if not episode_added:
+        logging.debug("No new episode added.")
     if episode_changed:
         episodes.sort(reverse=True)
     return episodes
@@ -91,7 +95,8 @@ def download(cfg: cfgreader.CfgReader) -> str:
         r = session.post(url_base + "login", data=payload)
         if not r.ok:
             raise Exception("Could not login. " + r.reason)
-        opml = session.get(url_base + "account/export_opml/extended")
+        opml = session.get(url_base + "account/export_opml/extended",
+                           headers={'Content-Type': 'application/x-www-form-urlencoded; charset=utf-8'})
         if not opml.ok:
             raise Exception("Could not get opml. " + opml.reason)
     return opml.text
