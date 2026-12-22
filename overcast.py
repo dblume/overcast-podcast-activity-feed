@@ -99,6 +99,7 @@ def download(cfg: cfgreader.CfgReader) -> str:
                            headers={'Content-Type': 'application/x-www-form-urlencoded; charset=utf-8'})
         if not opml.ok:
             raise Exception("Could not get opml. " + opml.reason)
+    opml.encoding = 'utf-8'
     return opml.text
 
 
